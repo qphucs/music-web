@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title
+      th:text="${isEdit
+            ? 'Sửa bài hát - Melody'
+            : 'Thêm bài hát - Melody'}"
+    >
+      Bài hát - Melody
+    </title>
+
+    <link rel="stylesheet" th:href="@{/style.css}" />
+  </head>
+
+  <body>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <a th:href="@{/}" class="brand">
+          <span class="brand-icon">♫</span>
+          <span>Melody</span>
+        </a>
+
+        <nav class="sidebar-menu">
+          <a th:href="@{/}" class="menu-item">
+            <span class="menu-icon">⌂</span>
+            <span>Trang chủ</span>
+          </a>
+
+          <a th:href="@{/songs}" class="menu-item">
+            <span class="menu-icon">♫</span>
+            <span>Bài hát</span>
+          </a>
+
+          <a th:href="@{/admin/songs}" class="menu-item active">
+            <span class="menu-icon">⚙</span>
+            <span>Quản lý bài hát</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="library-card">
+          <div class="library-card-icon">♪</div>
+          <div>
+            <strong>Biểu mẫu chỉnh sửa</strong>
+            <p>Điền đầy đủ thông tin bài hát để cập nhật thư viện.</p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content form-page">
+        <header class="form-page-header">
+          <div class="admin-header-copy">
+            <a th:href="@{/admin/songs}" class="back-link">
+              ← Quay lại danh sách
+            </a>
+
+            <p class="admin-label">Melody Admin</p>
+
+            <h1
+              th:text="${isEdit
+                      ? 'Sửa bài hát'
+                      : 'Thêm bài hát'}"
+            >
+              Thêm bài hát
+            </h1>
+
+            <p>Nhập thông tin bài hát và đường dẫn tài nguyên.</p>
+          </div>
+
+          <div class="admin-header-actions">
+            <a th:href="@{/auth/logout}" class="secondary-button">Đăng xuất</a>
+          </div>
+
+        <section class="song-form-container">
+          <div class="form-card-header">
+            <div>
+              <h2
+                th:text="${isEdit ? 'Cập nhật thông tin bài hát' : 'Tạo bài hát mới'}"
+              >
+                Tạo bài hát mới
+              </h2>
+              <p>Điền các thông tin bên dưới để lưu vào thư viện Melody.</p>
+            </div>
+          </div>
+
+          <form
+            th:action="@{/admin/songs/save}"
+            th:object="${song}"
+            method="post"
+            class="song-form"
+          >
+            <input type="hidden" th:field="*{id}" />
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="title">
+                  Tên bài hát
+                  <span>*</span>
+                </label>
+
+                <input
+                  id="title"
+                  type="text"
+                  th:field="*{title}"
+                  placeholder="Ví dụ: Chúng ta của hiện tại"
+                  th:classappend="${#fields.hasErrors('title')
+                                ? ' input-error'
+                                : ''}"
+                />
+
+                <p
+                  class="field-error"
+                  th:if="${#fields.hasErrors('title')}"
+                  th:errors="*{title}"
+                >
+                  Lỗi tên bài hát
+                </p>
+              </div>
+
+              <div class="form-group">
+                <label for="artist">
+                  Tên ca sĩ
+                  <span>*</span>
+                </label>
+
+                <input
+                  id="artist"
+                  type="text"
+                  th:field="*{artist}"
+                  placeholder="Ví dụ: Sơn Tùng M-TP"
+                  th:classappend="${#fields.hasErrors('artist')
+                                ? ' input-error'
+                                : ''}"
+                />
+
+                <p
+                  class="field-error"
+                  th:if="${#fields.hasErrors('artist')}"
+                  th:errors="*{artist}"
+                >
+                  Lỗi tên ca sĩ
+                </p>
+              </div>
+
+              <div class="form-group">
+                <label for="album"> Album </label>
+
+                <input
+                  id="album"
+                  type="text"
+                  th:field="*{album}"
+                  placeholder="Nhập tên album"
+                />
+
+                <p
+                  class="field-error"
+                  th:if="${#fields.hasErrors('album')}"
+                  th:errors="*{album}"
+                >
+                  Lỗi album
+                </p>
+              </div>
+
+              <div class="form-group">
+                <label for="genre"> Thể loại </label>
+
+                <input
+                  id="genre"
+                  type="text"
+                  th:field="*{genre}"
+                  placeholder="Ví dụ: Pop, Ballad, Rap"
+                />
+
+                <p
+                  class="field-error"
+                  th:if="${#fields.hasErrors('genre')}"
+                  th:errors="*{genre}"
+                >
+                  Lỗi thể loại
+                </p>
+              </div>
+
+              <div class="form-group form-group-full">
+                <label for="coverImageUrl"> Đường dẫn ảnh bìa </label>
+
+                <input
+                  id="coverImageUrl"
+                  type="text"
+                  th:field="*{coverImageUrl}"
+                  placeholder="/images/ten-anh.jpg"
+                />
+
+                <small> Ví dụ: /images/song-1.jpg </small>
+
+                <p
+                  class="field-error"
+                  th:if="${#fields.hasErrors('coverImageUrl')}"
+                  th:errors="*{coverImageUrl}"
+                >
+                  Lỗi đường dẫn ảnh
+                </p>
+              </div>
+
+              <div class="form-group form-group-full">
+                <label for="audioUrl">
+                  Đường dẫn file MP3
+                  <span>*</span>
+                </label>
+
+                <input
+                  id="audioUrl"
+                  type="text"
+                  th:field="*{audioUrl}"
+                  placeholder="/audio/ten-bai-hat.mp3"
+                  th:classappend="${#fields.hasErrors('audioUrl')
+                                ? ' input-error'
+                                : ''}"
+                />
+
+                <small> Ví dụ: /audio/song-1.mp3 </small>
+
+                <p
+                  class="field-error"
+                  th:if="${#fields.hasErrors('audioUrl')}"
+                  th:errors="*{audioUrl}"
+                >
+                  Lỗi đường dẫn MP3
+                </p>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <a th:href="@{/admin/songs}" class="secondary-button"> Hủy </a>
+
+              <button
+                type="submit"
+                class="primary-button"
+                th:text="${isEdit
+                            ? 'Lưu thay đổi'
+                            : 'Thêm bài hát'}"
+              >
+                Thêm bài hát
+              </button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

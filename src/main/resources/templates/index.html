@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title th:text="${browserTitle}">Melody - Music Web</title>
+
+    <link rel="stylesheet" th:href="@{/style.css}" />
+  </head>
+
+  <body>
+    <div class="melody-app">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <a th:href="@{/}" class="brand">
+          <span class="brand-icon">♫</span>
+          <span>Melody</span>
+        </a>
+
+        <nav class="sidebar-menu">
+          <a
+            th:href="@{/}"
+            class="menu-item"
+            th:classappend="${activePage == 'home'}
+                    ? ' active'
+                    : ''"
+          >
+            <span class="menu-icon">⌂</span>
+            <span>Trang chủ</span>
+          </a>
+
+          <a
+            th:href="@{/favorites}"
+            class="menu-item"
+            th:classappend="${activePage == 'favorites'}
+                    ? ' active'
+                    : ''"
+          >
+            <span class="menu-icon">★</span>
+            <span>Bài hát yêu thích</span>
+          </a>
+
+          <a th:if="${isAdmin}" th:href="@{/admin/songs}" class="menu-item">
+            <span class="menu-icon">⚙</span>
+            <span>Quản lý bài hát</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="library-block">
+          <div class="library-title">
+            <span>Thư viện Melody</span>
+          </div>
+
+          <div class="library-card">
+            <div class="library-card-icon">♪</div>
+
+            <div>
+              <strong>Âm nhạc của bạn</strong>
+
+              <p>Nghe những bài hát yêu thích.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <p>Music Web Project</p>
+          <span>Java Spring Boot</span>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <main class="main-content">
+        <!-- TOPBAR -->
+        <header class="topbar">
+          <div class="history-buttons">
+            <button
+              type="button"
+              class="circle-button"
+              onclick="history.back()"
+              aria-label="Quay lại"
+            >
+              ‹
+            </button>
+
+            <button
+              type="button"
+              class="circle-button"
+              onclick="history.forward()"
+              aria-label="Đi tới"
+            >
+              ›
+            </button>
+          </div>
+
+          <form th:action="${searchAction}" method="get" class="search-form">
+            <span class="search-icon">⌕</span>
+
+            <input
+              type="text"
+              name="q"
+              th:value="${keyword}"
+              placeholder="Bạn muốn nghe bài hát nào?"
+              autocomplete="off"
+            />
+
+            <button
+              th:if="${hasSearch}"
+              type="button"
+              class="clear-input-button"
+              onclick="window.location.href = this.dataset.url"
+              th:attr="data-url=${searchAction}"
+              aria-label="Xóa tìm kiếm"
+            >
+              ×
+            </button>
+          </form>
+
+          <div class="topbar-user-actions">
+            <span th:if="${loggedIn}"
+              >Xin chào, <strong th:text="${userName}"></strong
+            ></span>
+            <a
+              th:if="${!loggedIn}"
+              th:href="@{/auth/login}"
+              class="topbar-action"
+              >Đăng nhập</a
+            >
+            <a
+              th:if="${!loggedIn}"
+              th:href="@{/auth/register}"
+              class="topbar-action"
+              >Đăng ký</a
+            >
+            <a
+              th:if="${loggedIn}"
+              th:href="@{/auth/logout}"
+              class="topbar-action"
+              >Đăng xuất</a
+            >
+          </div>
+        </header>
+
+        <!-- CONTENT -->
+        <div class="content-scroll">
+          <!-- HERO -->
+          <section class="hero-section">
+            <div class="hero-decoration hero-decoration-one"></div>
+            <div class="hero-decoration hero-decoration-two"></div>
+
+            <div class="hero-content">
+              <span class="hero-badge">🎵 Melody Music</span>
+
+              <h1 th:text="${heroTitle}">Chào mừng đến với Melody</h1>
+
+              <p th:text="${heroDescription}">
+                Khám phá, nghe và yêu thích những bài hát yêu thích của bạn với
+                giao diện hiện đại theo phong cách Spotify.
+              </p>
+
+              <div class="hero-actions">
+                <button
+                  type="button"
+                  class="hero-play-button"
+                  id="heroPlayButton"
+                >
+                  <span>▶</span>
+                  Phát nhạc
+                </button>
+
+                <a
+                  th:if="${isAdmin}"
+                  th:href="@{/admin/songs}"
+                  class="hero-secondary-button"
+                >
+                  📚 Quản lý thư viện
+                </a>
+              </div>
+            </div>
+
+            <div class="hero-art">
+              <div class="record-shadow"></div>
+
+              <div class="record">
+                <div class="record-line record-line-one"></div>
+                <div class="record-line record-line-two"></div>
+                <div class="record-line record-line-three"></div>
+
+                <div class="record-center">
+                  <span>♫</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- RESULT HEADER -->
+          <section class="section-block">
+            <div class="section-heading">
+              <div>
+                <p class="section-eyebrow">Thư viện âm nhạc</p>
+
+                <h2
+                  th:text="${hasSearch
+                                ? 'Kết quả cho ' + keyword
+                                : 'Những bài hát yêu thích'}"
+                >
+                  Những bài hát yêu thích
+                </h2>
+              </div>
+
+              <a
+                th:if="${activePage == 'home'}"
+                th:href="@{/songs}"
+                class="view-all-link"
+              >
+                Xem tất cả
+              </a>
+
+              <span
+                th:if="${activePage == 'songs'}"
+                class="song-count"
+                th:text="${songs.size() + ' bài hát'}"
+              >
+                0 bài hát
+              </span>
+            </div>
+
+            <!-- EMPTY -->
+            <div class="empty-state" th:if="${songs.isEmpty()}">
+              <div class="empty-icon">♫</div>
+
+              <h3
+                th:text="${hasSearch
+                            ? 'Không tìm thấy bài hát'
+                            : 'Thư viện đang trống'}"
+              >
+                Không tìm thấy bài hát
+              </h3>
+
+              <p
+                th:text="${hasSearch
+                            ? 'Không có bài hát phù hợp với từ khóa bạn vừa nhập.'
+                            : 'Hãy thêm bài hát đầu tiên vào Melody.'}"
+              >
+                Không có bài hát phù hợp.
+              </p>
+
+              <a
+                th:if="${hasSearch}"
+                th:href="${searchAction}"
+                class="primary-link-button"
+              >
+                Xóa tìm kiếm
+              </a>
+
+              <a
+                th:if="${!hasSearch} and ${isAdmin}"
+                th:href="@{/admin/songs/new}"
+                class="primary-link-button"
+              >
+                Thêm bài hát
+              </a>
+            </div>
+
+            <!-- SONG GRID -->
+            <div class="song-grid" th:unless="${songs.isEmpty()}">
+              <article
+                class="song-item"
+                th:each="song, status : ${songs}"
+                th:attr="
+                            data-index=${status.index},
+                            data-title=${song.title},
+                            data-artist=${song.artist},
+                            data-cover=${song.coverImageUrl != null
+                                && !song.coverImageUrl.isBlank()
+                                ? song.coverImageUrl
+                                : '/images/default-cover.svg'},
+                            data-audio=${song.audioUrl}
+                        "
+              >
+                <div class="song-card-cover">
+                  <img
+                    th:src="${song.coverImageUrl != null
+                                    && !song.coverImageUrl.isBlank()
+                                    ? song.coverImageUrl
+                                    : '/images/default-cover.svg'}"
+                    th:alt="${song.title}"
+                  />
+
+                  <div class="song-card-overlay"></div>
+
+                  <button
+                    type="button"
+                    class="play-button"
+                    aria-label="Phát bài hát"
+                  >
+                    ▶
+                  </button>
+                </div>
+
+                <div class="song-card-info">
+                  <h3 th:text="${song.title}" th:title="${song.title}">
+                    Tên bài hát
+                  </h3>
+
+                  <p th:text="${song.artist}" th:title="${song.artist}">
+                    Tên ca sĩ
+                  </p>
+
+                  <div class="song-card-meta">
+                    <span
+                      th:text="${song.genre != null
+                                        && !song.genre.isBlank()
+                                        ? song.genre
+                                        : 'Âm nhạc'}"
+                    >
+                      Âm nhạc
+                    </span>
+
+                    <span class="meta-dot">•</span>
+
+                    <span
+                      th:text="${song.album != null
+                                        && !song.album.isBlank()
+                                        ? song.album
+                                        : 'Single'}"
+                    >
+                      Single
+                    </span>
+                  </div>
+
+                  <div class="song-card-actions">
+                    <button
+                      type="button"
+                      class="favorite-button"
+                      th:classappend="${song.favorite} ? ' active' : ''"
+                      th:data-song-id="${song.id}"
+                      aria-label="Yêu thích"
+                    >
+                      <span class="heart-icon">♥</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- SONG TABLE -->
+          <section
+            class="section-block song-table-section"
+            th:unless="${songs.isEmpty()}"
+          >
+            <div class="section-heading">
+              <div>
+                <p class="section-eyebrow">🎵 Danh sách phát</p>
+
+                <h2>Toàn bộ bài hát của tôi</h2>
+              </div>
+            </div>
+
+            <div class="song-table">
+              <div class="song-table-header">
+                <span>#</span>
+                <span>Tiêu đề</span>
+                <span>Album</span>
+                <span>Thể loại</span>
+                <span></span>
+              </div>
+
+              <div class="song-table-row" th:each="song, status : ${songs}">
+                <span class="table-number" th:text="${status.count}"> 1 </span>
+
+                <div class="table-song-main">
+                  <img
+                    th:src="${song.coverImageUrl != null
+                                    && !song.coverImageUrl.isBlank()
+                                    ? song.coverImageUrl
+                                    : '/images/default-cover.svg'}"
+                    alt="Ảnh bài hát"
+                  />
+
+                  <div>
+                    <strong th:text="${song.title}"> Tên bài hát </strong>
+
+                    <p th:text="${song.artist}">Tên ca sĩ</p>
+                  </div>
+                </div>
+
+                <span
+                  class="table-muted"
+                  th:text="${song.album != null
+                                && !song.album.isBlank()
+                                ? song.album
+                                : 'Single'}"
+                >
+                  Album
+                </span>
+
+                <span
+                  class="table-muted"
+                  th:text="${song.genre != null
+                                && !song.genre.isBlank()
+                                ? song.genre
+                                : 'Âm nhạc'}"
+                >
+                  Thể loại
+                </span>
+
+                <a
+                  th:href="@{/admin/songs/{id}/edit(id=${song.id})}"
+                  class="table-more-button"
+                  title="Sửa bài hát"
+                >
+                  •••
+                </a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- MUSIC PLAYER -->
+    <footer class="music-player">
+      <div class="current-song">
+        <img
+          id="playerCover"
+          class="player-cover-image"
+          th:src="@{/images/default-cover.svg}"
+          alt="Ảnh bài hát đang phát"
+        />
+
+        <div class="current-song-info">
+          <strong id="playerTitle"> Chưa chọn bài hát </strong>
+
+          <p id="playerArtist">Chọn một bài hát để bắt đầu</p>
+        </div>
+      </div>
+
+      <div class="player-center">
+        <div class="player-controls">
+          <button
+            id="previousButton"
+            type="button"
+            class="player-control-button"
+            aria-label="Bài trước"
+          >
+            ⏮
+          </button>
+
+          <button
+            id="playPauseButton"
+            type="button"
+            class="main-play-button"
+            aria-label="Phát hoặc tạm dừng"
+          >
+            ▶
+          </button>
+
+          <button
+            id="nextButton"
+            type="button"
+            class="player-control-button"
+            aria-label="Bài tiếp theo"
+          >
+            ⏭
+          </button>
+        </div>
+
+        <div class="progress-container">
+          <span id="currentTime"> 0:00 </span>
+
+          <input
+            id="progressRange"
+            class="progress-range"
+            type="range"
+            min="0"
+            max="100"
+            step="0.1"
+            value="0"
+            aria-label="Tua bài hát"
+          />
+
+          <span id="durationTime"> 0:00 </span>
+        </div>
+      </div>
+
+      <div class="player-right">
+        <span class="volume-icon">🔊</span>
+
+        <input
+          id="volumeRange"
+          class="volume-range"
+          type="range"
+          min="0"
+          max="100"
+          value="80"
+          aria-label="Âm lượng"
+        />
+      </div>
+    </footer>
+
+    <audio id="audioPlayer" preload="metadata"></audio>
+
+    <script th:src="@{/js/player.js}"></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const heroPlayButton = document.getElementById("heroPlayButton");
+
+        const firstSongButton = document.querySelector(
+          ".song-item .play-button",
+        );
+
+        if (heroPlayButton && firstSongButton) {
+          heroPlayButton.addEventListener("click", function () {
+            firstSongButton.click();
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

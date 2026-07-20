@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Quản lý bài hát - Melody</title>
+
+    <link rel="stylesheet" th:href="@{/style.css}" />
+  </head>
+
+  <body>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <a th:href="@{/}" class="brand">
+          <span class="brand-icon">♫</span>
+          <span>Melody</span>
+        </a>
+
+        <nav class="sidebar-menu">
+          <a th:href="@{/}" class="menu-item">
+            <span class="menu-icon">⌂</span>
+            <span>Trang chủ</span>
+          </a>
+
+          <a th:href="@{/songs}" class="menu-item">
+            <span class="menu-icon">♫</span>
+            <span>Bài hát</span>
+          </a>
+
+          <a th:href="@{/admin/songs}" class="menu-item active">
+            <span class="menu-icon">⚙</span>
+            <span>Quản lý bài hát</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="library-card">
+          <div class="library-card-icon">♪</div>
+          <div>
+            <strong>Kho âm nhạc</strong>
+            <p>Quản lý thư viện nội bộ tốt hơn.</p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content admin-content">
+        <header class="admin-header">
+          <div class="admin-header-copy">
+            <p class="admin-label">Melody Admin</p>
+            <h1>Quản lý bài hát</h1>
+            <p class="admin-description">
+              Thêm, sửa và xóa dữ liệu bài hát trong hệ thống.
+            </p>
+          </div>
+
+          <div class="admin-header-actions">
+            <a th:href="@{/auth/logout}" class="secondary-button">Đăng xuất</a>
+            <a th:href="@{/admin/songs/new}" class="primary-button">
+              + Thêm bài hát
+            </a>
+          </div>
+        </header>
+
+        <div
+          class="alert-message"
+          th:if="${message}"
+          th:classappend="${messageType == 'success'
+                ? ' alert-success'
+                : ' alert-error'}"
+          th:text="${message}"
+        >
+          Thông báo
+        </div>
+
+        <section class="admin-panel">
+          <div class="admin-panel-header">
+            <div>
+              <h2>Danh sách bài hát</h2>
+              <p>Quản lý thư viện âm nhạc của bạn</p>
+            </div>
+
+            <span class="panel-badge" th:text="${songs.size() + ' bài hát'}">
+              0 bài hát
+            </span>
+          </div>
+
+          <div class="empty-state" th:if="${songs.isEmpty()}">
+            <h3>Chưa có bài hát</h3>
+
+            <p>Nhấn nút “Thêm bài hát” để tạo dữ liệu đầu tiên.</p>
+          </div>
+
+          <div class="table-wrapper" th:unless="${songs.isEmpty()}">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Ảnh</th>
+                  <th>Tên bài hát</th>
+                  <th>Ca sĩ</th>
+                  <th>Album</th>
+                  <th>Thể loại</th>
+                  <th>Đường dẫn MP3</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr th:each="song : ${songs}">
+                  <td>
+                    <img
+                      class="admin-song-cover"
+                      th:src="${song.coverImageUrl != null
+                                    && !song.coverImageUrl.isBlank()
+                                    ? song.coverImageUrl
+                                    : '/images/default-cover.svg'}"
+                      alt="Ảnh bìa"
+                    />
+                  </td>
+
+                  <td>
+                    <strong th:text="${song.title}">Tên bài hát</strong>
+                  </td>
+
+                  <td th:text="${song.artist}">Tên ca sĩ</td>
+
+                  <td th:text="${song.album != null ? song.album : '—'}">
+                    Album
+                  </td>
+
+                  <td th:text="${song.genre != null ? song.genre : '—'}">
+                    Thể loại
+                  </td>
+
+                  <td>
+                    <span
+                      class="url-text"
+                      th:text="${song.audioUrl}"
+                      th:title="${song.audioUrl}"
+                    >
+                      /audio/song.mp3
+                    </span>
+                  </td>
+
+                  <td>
+                    <div class="table-actions">
+                      <a
+                        class="edit-button"
+                        th:href="@{/admin/songs/{id}/edit(id=${song.id})}"
+                      >
+                        Sửa
+                      </a>
+
+                      <form
+                        th:action="@{/admin/songs/{id}/delete(id=${song.id})}"
+                        method="post"
+                        onsubmit="
+                          return confirm('Bạn có chắc muốn xóa bài hát này?');
+                        "
+                      >
+                        <button type="submit" class="delete-button">Xóa</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

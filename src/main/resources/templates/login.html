@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập - Melody</title>
+    <link rel="stylesheet" th:href="@{/style.css}" />
+  </head>
+  <body>
+    <div class="login-page">
+      <div class="login-panel">
+        <div class="login-brand">
+          <div class="brand-icon">♫</div>
+          <div>
+            <h1>Melody Admin</h1>
+            <p>Đăng nhập để quản lý thư viện bài hát.</p>
+          </div>
+        </div>
+
+        <form th:action="@{/auth/login}" method="post" class="login-form">
+          <div class="form-group">
+            <label for="email">Email hoặc tài khoản</label>
+            <input
+              id="email"
+              name="email"
+              type="text"
+              placeholder="example@melody.com hoặc admin"
+              th:value="*{email}"
+              required
+            />
+            <p class="form-hint">Admin có thể dùng: admin / admin</p>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Mật khẩu</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Mật khẩu"
+              required
+            />
+          </div>
+
+          <button type="submit" class="primary-button login-submit">
+            Đăng nhập
+          </button>
+
+          <div
+            class="login-error"
+            th:if="${loginError}"
+            th:text="${loginError}"
+          ></div>
+
+          <div
+            class="login-success"
+            th:if="${message}"
+            th:text="${message}"
+          ></div>
+
+          <div class="login-footer">
+            <span>Chưa có tài khoản?</span>
+            <a th:href="@{/auth/register}">Đăng ký ngay</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

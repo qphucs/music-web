@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng ký - Melody</title>
+    <link rel="stylesheet" th:href="@{/style.css}" />
+  </head>
+  <body>
+    <div class="login-page">
+      <div class="login-panel">
+        <div class="login-brand">
+          <div class="brand-icon">♫</div>
+          <div>
+            <h1>Đăng ký Melody</h1>
+            <p>Tạo tài khoản để lưu bài hát yêu thích của bạn.</p>
+          </div>
+        </div>
+
+        <form th:action="@{/auth/register}" method="post" class="login-form">
+          <div class="form-group">
+            <label for="name">Họ và tên</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              placeholder="Nguyễn Văn A"
+              th:value="*{name}"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="example@melody.com"
+              th:value="*{email}"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Mật khẩu</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Mật khẩu"
+              required
+            />
+          </div>
+
+          <button type="submit" class="primary-button login-submit">
+            Đăng ký
+          </button>
+
+          <div class="login-error" th:if="${error}" th:text="${error}"></div>
+          <div
+            class="login-success"
+            th:if="${message}"
+            th:text="${message}"
+          ></div>
+
+          <div class="login-footer">
+            <span>Đã có tài khoản?</span>
+            <a th:href="@{/auth/login}">Đăng nhập</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>
